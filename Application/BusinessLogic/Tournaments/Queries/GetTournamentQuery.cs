@@ -6,6 +6,6 @@ namespace Application.BusinessLogic.Tournaments.Queries;
 
 public record GetTournamentQuery(Guid Id) : IRequest<TournamentDto>, ICacheable
 {
-    public string GetCacheKey() => $"tournaments:{Id}";
+    public string CacheKey { get; } = $"tournaments:{Id}";
     public TimeSpan CacheDuration { get; } = TimeSpan.FromMinutes(5);
 }

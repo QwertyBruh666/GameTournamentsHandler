@@ -11,7 +11,7 @@ public class RemoveTeamMemberCommandHandler(IAppDbContext appDbContext, ICurrent
 {
     public async Task Handle(RemoveTeamMemberCommand request, CancellationToken cancellationToken)
     {
-        TeamMember teamMember = await auth.GetAuthorizedAsync(request.TeamMemberId, currUser.GetUserId(), cancellationToken);
+        TeamMember teamMember = await auth.GetAuthorizedAsync(request.TeamMemberId, currUser.UserId, cancellationToken);
         appDbContext.TeamMembers.Remove(teamMember);
         await appDbContext.SaveChangesAsync(cancellationToken);
     }

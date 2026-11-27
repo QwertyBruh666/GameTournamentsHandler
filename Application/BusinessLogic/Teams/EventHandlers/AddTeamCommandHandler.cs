@@ -1,5 +1,6 @@
 using Application.BusinessLogic.Teams.Commands;
 using Application.Contracts;
+using Application.Exceptions;
 using Domain.Entities;
 using Domain.Enums;
 using MediatR;
@@ -11,12 +12,12 @@ public class AddTeamCommandHandler(IAppDbContext appDbContext, ICurrentUser curr
 {
     public async Task<Guid> Handle(AddTeamCommand request, CancellationToken cancellationToken)
     {
-        if (!await appDbContext.Users.AnyAsync(u => u.Id == currUser.GetUserId() && u.UserRole >= UserRole.Player,
+        if (!await appDbContext.Users.AnyAsync(u => u.Id == currUser.UserId && u.UserRole >= UserRole.Player,
                 cancellationToken))
-            throw new Exception("You dont have enough rights");
+            throw new ForbiddenException("You dont have enough rights");
 
         Team newTeam = new Team { Name = request.Team.TeamName, Description = request.Team.Description, GameId = request.Team.GameId };
-        newTeam.Members = [new TeamMember { TeamId = newTeam.Id, UserId = currUser.GetUserId(), Role = TeamMemberRole.Capitan }];
+        newTeam.Members = [new TeamMember { TeamId = newTeam.Id, UserId = currUser.UserId, Role = TeamMemberRole.Capitan }];
         await appDbContext.Teams.AddAsync(newTeam, cancellationToken);
         await appDbContext.SaveChangesAsync(cancellationToken);
         return newTeam.Id;

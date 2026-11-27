@@ -2,6 +2,6 @@ namespace Application.Contracts;
 
 public interface ICacheable
 {
-    string GetCacheKey();
+    string CacheKey { get; }
     TimeSpan CacheDuration { get; }
 }

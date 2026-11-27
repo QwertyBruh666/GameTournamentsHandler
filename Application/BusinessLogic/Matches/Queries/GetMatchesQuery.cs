@@ -8,6 +8,6 @@ namespace Application.BusinessLogic.Matches.Queries;
 
 public record GetMatchesQuery(MatchFilter Filter) : IRequest<List<MatchDto>>, ICacheable
 {
-    public string GetCacheKey() => $"matches:{JsonSerializer.Serialize(Filter)}";
-    public TimeSpan CacheDuration { get; } = TimeSpan.FromSeconds(1);
+    public string CacheKey => Filter.IsEmpty ? "matches" : "";
+    public TimeSpan CacheDuration { get; } = TimeSpan.FromMinutes(5);
 }

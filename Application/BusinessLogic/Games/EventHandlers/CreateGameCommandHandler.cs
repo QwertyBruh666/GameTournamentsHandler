@@ -1,5 +1,6 @@
 using Application.BusinessLogic.Games.Commands;
 using Application.Contracts;
+using Application.Exceptions;
 using Domain.Entities;
 using Domain.Enums;
 using MediatR;
@@ -11,12 +12,8 @@ public class CreateGameCommandHandler(IAppDbContext appDbContext, ICurrentUser c
 {
     public async Task<Guid> Handle(CreateGameCommand request, CancellationToken cancellationToken)
     {
-        bool isEnoughRights =
-            await appDbContext.Users.AnyAsync(u => u.Id == currUser.GetUserId() && u.UserRole == UserRole.Admin,
-                cancellationToken);
-
-        if (!isEnoughRights)
-            throw new Exception("You dont have enough rights");
+        if (currUser.Role != UserRole.Admin)
+            throw new ForbiddenException("You dont have enough rights");
 
         Game newGame = new Game
         {

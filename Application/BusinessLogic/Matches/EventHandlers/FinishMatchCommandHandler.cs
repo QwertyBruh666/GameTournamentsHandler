@@ -1,6 +1,7 @@
 using Application.BusinessLogic.Matches.Commands;
 using Application.BusinessLogic.Matches.Dtos;
 using Application.Contracts;
+using Application.Exceptions;
 using Domain.Entities;
 using Domain.Enums;
 using MediatR;
@@ -13,10 +14,10 @@ public class FinishMatchCommandHandler(IAppDbContext appDbContext, ICurrentUser 
     {
         MatchResultRequestDto results = request.MatchResult;
         
-        Match match = await auth.GetAuthorizedAsync(request.MatchId, currUser.GetUserId(), cancellationToken);
+        Match match = await auth.GetAuthorizedAsync(request.MatchId, currUser.UserId, cancellationToken);
         
         if (match.Status != MatchStatus.InProgress)
-            throw new Exception("Match is not in progress");
+            throw new ConflictException("Match is not in progress");
         
         TournamentMember winner;
 
@@ -38,7 +39,7 @@ public class FinishMatchCommandHandler(IAppDbContext appDbContext, ICurrentUser 
                 match.Participant2Score = 0;
         }
         else
-            throw new Exception("You need at least one participant to finish a match");
+            throw new ConflictException("You need at least one participant to finish a match");
 
         if (match.NextMatchId == null)
         {

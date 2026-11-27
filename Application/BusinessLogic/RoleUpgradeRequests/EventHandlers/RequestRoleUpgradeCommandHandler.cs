@@ -12,7 +12,7 @@ public class RequestRoleUpgradeCommandHandler(IAppDbContext appDbContext, ICurre
     public async Task<Guid> Handle(RequestRoleUpgradeCommand request, CancellationToken cancellationToken)
     {
         RoleUpgradeRequest requestDb = new RoleUpgradeRequest
-            { RequesterId = currUser.GetUserId(), NewRole = request.NewRole };
+            { RequesterId = currUser.UserId, NewRole = request.NewRole };
         await appDbContext.RoleUpgradeRequests.AddAsync(requestDb, cancellationToken);
         await appDbContext.SaveChangesAsync(cancellationToken);
         return requestDb.RequesterId;

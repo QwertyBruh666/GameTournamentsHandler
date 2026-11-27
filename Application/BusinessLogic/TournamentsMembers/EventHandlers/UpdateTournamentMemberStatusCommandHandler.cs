@@ -9,7 +9,7 @@ public class UpdateTournamentMemberStatusCommandHandler(IAppDbContext appDbConte
 {
     public async Task Handle(UpdateTournamentMemberStatusCommand request, CancellationToken cancellationToken)
     {
-        TournamentMember member = await auth.GetAuthorizedAsync(request.MemberId, currUser.GetUserId(), cancellationToken);
+        TournamentMember member = await auth.GetAuthorizedAsync(request.MemberId, currUser.UserId, cancellationToken);
         member.Status = request.NewMemberStatus;
         await appDbContext.SaveChangesAsync(cancellationToken);
     }

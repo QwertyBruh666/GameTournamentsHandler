@@ -9,7 +9,7 @@ public class UpdateTeamCommandHandler(IAppDbContext appDbContext, ICurrentUser c
 {
     public async Task Handle(UpdateTeamCommand request, CancellationToken cancellationToken)
     {
-        Team team = await auth.GetAuthorizedAsync(request.TeamId, currUser.GetUserId(), cancellationToken);
+        Team team = await auth.GetAuthorizedAsync(request.TeamId, currUser.UserId, cancellationToken);
         team.Name = request.Team.Name ?? team.Name;
         team.GameId = request.Team.GameId ?? team.GameId;
         await appDbContext.SaveChangesAsync(cancellationToken);

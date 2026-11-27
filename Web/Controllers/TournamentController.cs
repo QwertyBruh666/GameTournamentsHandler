@@ -7,6 +7,7 @@ using Application.BusinessLogic.Tournaments.Queries;
 using Application.BusinessLogic.TournamentsMembers.Commands;
 using Application.BusinessLogic.TournamentsMembers.Dtos;
 using Application.BusinessLogic.TournamentsMembers.Queries;
+using Application.Contracts;
 using Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -18,41 +19,48 @@ namespace Web.Controllers;
 [Route("api/tournaments")]
 public class TournamentController(ISender sender) : ControllerBase
 {
-    [Authorize]
-    [HttpPost]
-    public async Task<IActionResult> CreateTournament([FromBody] CreateTournamentDto newTournament)
-    {
-        return Ok(await sender.Send(new CreateTournamentCommand(newTournament)));
-    }
-
     [HttpGet]
     public async Task<ActionResult<List<TournamentDto>>> GetTournaments([FromQuery] TournamentFilter filter)
     {
         List<TournamentDto> tournaments = await sender.Send(new GetTournamentsQuery(filter));
         return Ok(tournaments);
     }
+    
+    [HttpGet("/api/users/me/tournaments")]
+    public async Task<ActionResult<List<TournamentDto>>> GetMyTournaments(ICurrentUser currUser)
+    {
+        List<TournamentDto> tournaments = await sender.Send(new GetUserTournamentsQuery(currUser.UserId));
+        return Ok(tournaments);
+    }
+    
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> CreateTournament([FromBody] CreateTournamentDto newTournament, ICurrentUser currUser)
+    {
+        return Ok(await sender.Send(new CreateTournamentCommand(currUser.UserId, newTournament)));
+    }
 
     [Authorize]
     [HttpPut("{tournamentId}")]
-    public async Task<IActionResult> UpdateTournament(Guid tournamentId, [FromBody] UpdateTournamentDto updateTournament)
+    public async Task<IActionResult> UpdateTournament(Guid tournamentId, [FromBody] UpdatedTournamentDto updatedTournament, ICurrentUser currUser)
     {
-        await sender.Send(new UpdateTournamentCommand(tournamentId, updateTournament));
+        await sender.Send(new UpdateTournamentCommand(currUser.UserId, tournamentId, updatedTournament));
         return Ok();
     }
 
     [Authorize]
     [HttpPut("{tournamentId}/status")]
-    public async Task<IActionResult> UpdateTournamentStatus(Guid tournamentId, [FromBody] TournamentStatus newTournamentStatus)
+    public async Task<IActionResult> UpdateTournamentStatus(Guid tournamentId, [FromBody] TournamentStatus newTournamentStatus, ICurrentUser currUser)
     {
-        await sender.Send(new UpdateTournamentStatusCommand(tournamentId, newTournamentStatus));
+        await sender.Send(new UpdateTournamentStatusCommand(currUser.UserId, tournamentId, newTournamentStatus));
         return Ok();
     }
 
     [Authorize]
     [HttpDelete("{tournamentId}")]
-    public async Task<IActionResult> DeleteTournament(Guid tournamentId)
+    public async Task<IActionResult> DeleteTournament(Guid tournamentId, ICurrentUser currUser)
     {
-        await sender.Send(new RemoveTournamentCommand(tournamentId));
+        await sender.Send(new RemoveTournamentCommand(currUser.UserId, tournamentId));
         return Ok();
     }
 

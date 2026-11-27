@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Application.Contracts;
+using Domain.Enums;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Infrastructure.Authentication;
@@ -10,11 +11,11 @@ public class JwtTokensHandler : IAuthTokensHandler
 {
     private List<Claim> _claims = [];
     
-    public Dictionary<string, string> CreateTokens(Guid userId, out string jti)
+    public Dictionary<string, string> CreateTokens(Guid userId, UserRole role, out string jti)
     {
         jti = Guid.NewGuid().ToString();
         List<Claim> rClaims = [new(ClaimTypes.Name, userId.ToString()), new (ClaimTypes.Authentication, jti) ];
-        List<Claim> aClaims = [new(ClaimTypes.Name, userId.ToString())];
+        List<Claim> aClaims = [new(ClaimTypes.Name, userId.ToString()), new (ClaimTypes.Role, role.ToString())];
 
         JwtSecurityToken rToken = new(issuer: "issuer", audience: "audience", claims: rClaims, expires: DateTime.UtcNow.AddDays(30), signingCredentials: new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes("dksbvdsbvdisavbdosavdsbhvjlsdbvadbvlajdsbvdvbdsaivudavb")), SecurityAlgorithms.HmacSha256));
         JwtSecurityToken aToken = new(issuer: "issuer", audience: "audience", claims: aClaims, expires: DateTime.UtcNow.AddMinutes(15), signingCredentials: new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes("dksbvdsbvdisavbdosavdsbhvjlsdbvadbvlajdsbvdvbdsaivudavb")), SecurityAlgorithms.HmacSha256));

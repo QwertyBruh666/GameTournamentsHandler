@@ -10,7 +10,7 @@ public class RemoveMatchCommandHandler(IAppDbContext appDbContext, ICurrentUser 
 {
     public async Task Handle(RemoveMatchCommand request, CancellationToken cancellationToken)
     {
-        Match match = await auth.GetAuthorizedAsync(request.MatchId, currUser.GetUserId(), cancellationToken);
+        Match match = await auth.GetAuthorizedAsync(request.MatchId, currUser.UserId, cancellationToken);
         match.Status = MatchStatus.Cancelled;
         await appDbContext.SaveChangesAsync(cancellationToken);
     }

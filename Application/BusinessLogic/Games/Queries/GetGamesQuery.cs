@@ -6,6 +6,6 @@ namespace Application.BusinessLogic.Games.Queries;
 
 public record GetGamesQuery : IRequest<List<GameDto>>, ICacheable
 {
-    public string GetCacheKey() => "games";
+    public string CacheKey { get; } = "games";
     public TimeSpan CacheDuration { get; } = TimeSpan.FromMinutes(5);
 }

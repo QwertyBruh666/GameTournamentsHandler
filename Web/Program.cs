@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Web.Auth;
+using Web.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -90,6 +91,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseExceptionsMiddleware();
 app.MapControllers();
 
 app.Run();

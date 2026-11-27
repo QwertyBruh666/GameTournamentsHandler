@@ -10,7 +10,7 @@ public class ApproveRoleUpgradeCommandHandler(IAppDbContext appDbContext, ICurre
 {
     public async Task Handle(ApproveRoleUpgradeCommand request, CancellationToken cancellationToken)
     {
-        RoleUpgradeRequest roleUpdateRequest = await auth.GetAuthorizedAsync(request.RequestId, currUser.GetUserId(), cancellationToken);
+        RoleUpgradeRequest roleUpdateRequest = await auth.GetAuthorizedAsync(request.RequestId, currUser.UserId, cancellationToken);
         roleUpdateRequest.Status = RoleRequestStatus.Approve;
         roleUpdateRequest.Requester!.UserRole = roleUpdateRequest.NewRole;
         await appDbContext.SaveChangesAsync(cancellationToken);

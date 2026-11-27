@@ -4,7 +4,7 @@ using MediatR;
 
 namespace Application.BusinessLogic.Tournaments.Commands;
 
-public record CreateTournamentCommand(CreateTournamentDto Tournament) : IRequest<Guid>, ICacheInvalidator
+public record CreateTournamentCommand(Guid UserId, CreateTournamentDto Tournament) : IRequest<Guid>, ICacheInvalidator
 {
-    public string GetCacheKey() => "tournaments";
+    public string GetCacheKey() => $"users:{UserId}:tournaments";
 }

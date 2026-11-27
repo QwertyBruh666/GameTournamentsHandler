@@ -1,5 +1,6 @@
 using Application.BusinessLogic.TournamentsMembers.Commands;
 using Application.Contracts;
+using Application.Exceptions;
 using Domain.Entities;
 using Domain.Enums;
 using MediatR;
@@ -15,30 +16,30 @@ public class AddTournamentMemberCommandHandler(IAppDbContext appDbContext, ICurr
             .Where(
                 t => 
                     t.Id == request.TournamentId &&
-                    (t.OrganizerId == currUser.GetUserId() || appDbContext.Users.Any(u => u.Id == currUser.GetUserId() && u.UserRole == UserRole.Organizer)))
+                    (t.OrganizerId == currUser.UserId || appDbContext.Users.Any(u => u.Id == currUser.UserId && u.UserRole == UserRole.Organizer)))
             .Select(
                 t => new { 
                     Tournament = t,
                     IsAlreadyAdded = t.Participants!.Any(p => p.TeamId == request.NewMemberTeamId),
-                    IsEnoughRights = t.OrganizerId == currUser.GetUserId() || appDbContext.Users.Any(u => u.Id == currUser.GetUserId() && u.UserRole == UserRole.Admin)
+                    IsEnoughRights = t.OrganizerId == currUser.UserId || appDbContext.Users.Any(u => u.Id == currUser.UserId && u.UserRole == UserRole.Admin)
                 })
-            .FirstOrDefaultAsync(cancellationToken) ?? throw new Exception("Tournament not found");
+            .FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Tournament not found");
         
         if (!tournamentInfo.IsEnoughRights)
-            throw new Exception("You dont have enough rights");
+            throw new ForbiddenException("You dont have enough rights");
         
         Tournament tournament = tournamentInfo.Tournament;
         
         if (!(DateTime.UtcNow >= tournament.RegistrationOpensAt && DateTime.UtcNow <= tournament.RegistrationClosesAt))
-            throw new Exception("Tournament registration is ended");
+            throw new ConflictException("Tournament registration is ended");
         
-        Team team = await appDbContext.Teams.FindAsync(request.NewMemberTeamId, cancellationToken) ??  throw new Exception("Team not found"); 
+        Team team = await appDbContext.Teams.FindAsync(request.NewMemberTeamId, cancellationToken) ??  throw new NotFoundException("Team not found"); 
         
         if (tournament.GameId != team.GameId)
-            throw new Exception("This team cannot take part in this tournament");
+            throw new ConflictException("This team cannot take part in this tournament");
         
         if (tournamentInfo.IsAlreadyAdded)
-            throw new Exception("Team already added");
+            throw new ConflictException("Team already added");
 
         TournamentMember newMember = new TournamentMember { TournamentId = request.TournamentId, TeamId = request.NewMemberTeamId, Status = TournamentMemberStatus.Confirmed};
         await appDbContext.TournamentMembers.AddAsync(newMember, cancellationToken);

@@ -4,7 +4,7 @@ using MediatR;
 
 namespace Application.BusinessLogic.Tournaments.Commands;
 
-public record UpdateTournamentCommand(Guid TournamentId,  UpdateTournamentDto Tournament) : IRequest, ICacheInvalidator
+public record UpdateTournamentCommand(Guid UserId, Guid TournamentId,  UpdatedTournamentDto Tournament) : IRequest, ICacheInvalidator
 {
-    public string GetCacheKey() => $"tournaments:{TournamentId}";
+    public string GetCacheKey() => $"users:{UserId}:tournaments";
 }

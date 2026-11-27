@@ -1,4 +1,5 @@
 using Application.Contracts;
+using Application.Exceptions;
 using Domain.Entities;
 
 namespace Application.BusinessLogic.Access.Services;
@@ -9,10 +10,10 @@ public abstract class BaseAccessService<T> : IAccessService<T> where T : BaseEnt
     protected T CheckAnswer(AccessEntityDto<T>? entity)
     {
         if (entity == null)
-            throw new Exception("Not found");
+            throw new NotFoundException("Not found");
 
         if (!entity.IsEnoughRights)
-            throw new Exception("You dont have enough rights");
+            throw new ForbiddenException("You dont have enough rights");
 
         return entity.Entity!;
     }

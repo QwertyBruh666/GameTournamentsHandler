@@ -1,7 +1,9 @@
 using Application.BusinessLogic.Matches.Commands;
 using Application.BusinessLogic.Matches.Dtos;
 using Application.Contracts;
+using Application.Exceptions;
 using Domain.Entities;
+using Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,20 +14,17 @@ public class CreateMatchCommandHandler(IAppDbContext appDbContext, ICurrentUser 
     public async Task<Guid> Handle(CreateMatchCommand request, CancellationToken cancellationToken)
     {
         CreateMatchDto matchDto = request.Match;
-        Tournament? tour = await  appDbContext.Tournaments.FindAsync(request.TournamentId, cancellationToken) ?? throw new Exception("Tournament not found");
+        Tournament tour = await  appDbContext.Tournaments.FindAsync(request.TournamentId, cancellationToken) ?? throw new NotFoundException("Tournament not found");
         
-        if (tour.OrganizerId != currUser.GetUserId())
-            throw new Exception("You dont have enough rights");
-        
-        if (request.Match.StartsAt < tour.StartsAt || request.Match.EndsAt > tour.EndsAt)
-            throw new Exception("You cant start match before tournament");
+        if (tour.OrganizerId != currUser.UserId && currUser.Role != UserRole.Admin)
+            throw new ForbiddenException("You dont have enough rights");
 
         var match = await appDbContext.Matches
             .FirstOrDefaultAsync(
                 m => 
                     m.TournamentId == request.TournamentId && 
                     m.Round == request.Match.Round &&
-                    m.Position == request.Match.Position, cancellationToken) ?? throw new Exception("Match not found");
+                    m.Position == request.Match.Position, cancellationToken) ?? throw new NotFoundException("Match not found");
         
         match.ScheduleStartsAt = matchDto.StartsAt;
         match.ScheduleEndsAt = matchDto.EndsAt;

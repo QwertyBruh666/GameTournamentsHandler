@@ -1,5 +1,8 @@
 using Application.BusinessLogic.Auth.Commands;
 using Application.Contracts;
+using Application.Exceptions;
+using Domain.Entities;
+using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using MediatR;
 
@@ -9,27 +12,20 @@ public class RefreshTokensCommandHandler(IAppDbContext appDbContext, IAuthTokens
 {
     public async Task<Dictionary<string, string>> Handle(RefreshTokensCommand request, CancellationToken cancellationToken)
     {
-        if(request.RefreshToken == null)
-            throw new Exception("Refresh token doesn't exist");
+        _ = request.RefreshToken ?? throw new NotFoundException("Refresh token doesn't exist");
         
         bool isValid = await tokensHandler.ValidateTokenAsync(request.RefreshToken);
         
         if (!isValid)
-            throw new Exception("Refresh token doesn't valid");
+            throw new ConflictException("Refresh token doesn't valid");
 
-        Console.WriteLine(tokensHandler.GetClaim("Authentication"));
-        var tokenFromDb = await appDbContext.AuthTokens.FirstOrDefaultAsync(t => t.Jti == tokensHandler.GetClaim("Authentication"), cancellationToken);
+        var tokenFromDb = await appDbContext.AuthTokens.FirstOrDefaultAsync(t => t.Jti == tokensHandler.GetClaim("Authentication"), cancellationToken) 
+                          ?? throw new Exception("Refresh token doesn't exist");
         
-        if (tokenFromDb == null)
-            throw new Exception("Refresh token doesn't exist");
+        await appDbContext.AuthTokens.Entry(tokenFromDb).Reference(t => t.User).LoadAsync(cancellationToken);
+        _ = tokenFromDb.User ?? throw new Exception("User doesn't exist");
         
-        string? claimVal = tokensHandler.GetClaim("Name");
-        if (claimVal == null)
-        {
-            throw new Exception("Refresh token doesn't exist");
-        }
-        Guid userId  = Guid.Parse(claimVal);
-        var tokens = tokensHandler.CreateTokens(userId, out string refreshJti);
+        var tokens = tokensHandler.CreateTokens(tokenFromDb.UserId, tokenFromDb.User.UserRole, out string refreshJti);
 
         tokenFromDb.Jti = refreshJti;
         await appDbContext.SaveChangesAsync(cancellationToken);

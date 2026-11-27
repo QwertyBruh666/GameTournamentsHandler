@@ -11,7 +11,7 @@ public class UpdateTeamMemberRoleCommandHandler(IAppDbContext appDbContext, ICur
 {
     public async Task Handle(UpdateTeamMemberRoleCommand request, CancellationToken cancellationToken)
     {
-        TeamMember member = await auth.GetAuthorizedAsync(request.TeamMemberId, currUser.GetUserId(), cancellationToken);
+        TeamMember member = await auth.GetAuthorizedAsync(request.TeamMemberId, currUser.UserId, cancellationToken);
         member.Role = request.NewRole;
         await appDbContext.SaveChangesAsync(cancellationToken);
     }

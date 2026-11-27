@@ -3,7 +3,7 @@ using MediatR;
 
 namespace Application.BusinessLogic.Tournaments.Commands;
 
-public record RemoveTournamentCommand(Guid TournamentId) : IRequest, ICacheInvalidator
+public record RemoveTournamentCommand(Guid UserId, Guid TournamentId) : IRequest, ICacheInvalidator
 {
-    public string GetCacheKey() => "tournaments";
+    public string GetCacheKey() => $"users:{UserId}:tournaments";
 }

@@ -1,6 +1,7 @@
 using Application.BusinessLogic.Matches.Dtos;
 using Application.BusinessLogic.Matches.Queries;
 using Application.Contracts;
+using Application.Exceptions;
 using Domain.Entities;
 using MediatR;
 
@@ -10,9 +11,7 @@ public class GetMatchQueryHandler(IAppDbContext appDbContext) : IRequestHandler<
 {
     public async Task<MatchDto> Handle(GetMatchQuery request, CancellationToken cancellationToken)
     {
-        Match? m = await appDbContext.Matches.FindAsync(request.MatchId, cancellationToken);
-        if (m == null)
-            throw new Exception("Match not found");
+        Match m = await appDbContext.Matches.FindAsync(request.MatchId, cancellationToken) ?? throw new NotFoundException("Match not found");
 
         return new MatchDto(
                     m.TournamentId, 

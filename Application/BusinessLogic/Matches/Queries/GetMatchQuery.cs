@@ -4,9 +4,8 @@ using MediatR;
 
 namespace Application.BusinessLogic.Matches.Queries;
 
-public record GetMatchQuery : IRequest<MatchDto>, ICacheable
+public record GetMatchQuery(Guid MatchId) : IRequest<MatchDto>, ICacheable
 {
-    public required Guid MatchId { get; init; }
     public TimeSpan CacheDuration { get; } = TimeSpan.FromMinutes(5);
-    public string GetCacheKey() => $"matches:{MatchId}";
+    public string CacheKey { get; } = $"matches:{MatchId}";
 }

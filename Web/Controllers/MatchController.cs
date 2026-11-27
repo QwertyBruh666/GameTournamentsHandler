@@ -31,7 +31,7 @@ public class MatchController(ISender sender) : ControllerBase
     [HttpGet("{matchId}")]
     public async Task<IActionResult> GetMatch(Guid matchId)
     {
-        MatchDto res = await sender.Send(new GetMatchQuery { MatchId =  matchId });
+        MatchDto res = await sender.Send(new GetMatchQuery(matchId));
         return Ok(res);
     }
     

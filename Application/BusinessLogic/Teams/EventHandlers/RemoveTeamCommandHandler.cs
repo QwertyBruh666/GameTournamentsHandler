@@ -9,7 +9,7 @@ public class RemoveTeamCommandHandler(IAppDbContext appDbContext, ICurrentUser c
 {
     public async Task Handle(RemoveTeamCommand request, CancellationToken cancellationToken)
     {
-        Team team = await auth.GetAuthorizedAsync(request.TeamId, currUser.GetUserId(), cancellationToken);
+        Team team = await auth.GetAuthorizedAsync(request.TeamId, currUser.UserId, cancellationToken);
         
         appDbContext.Teams.Remove(team);
         await appDbContext.SaveChangesAsync(cancellationToken);

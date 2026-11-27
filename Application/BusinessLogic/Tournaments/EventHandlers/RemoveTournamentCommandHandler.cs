@@ -1,9 +1,7 @@
 using Application.BusinessLogic.Tournaments.Commands;
 using Application.Contracts;
 using Domain.Entities;
-using Domain.Enums;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace Application.BusinessLogic.Tournaments.EventHandlers;
 
@@ -11,7 +9,7 @@ public class RemoveTournamentCommandHandler(IAppDbContext appDbContext, ICurrent
 {
     public async Task Handle(RemoveTournamentCommand request, CancellationToken cancellationToken)
     {
-        Tournament tournament = await auth.GetAuthorizedAsync(request.TournamentId, currUser.GetUserId(), cancellationToken);
+        Tournament tournament = await auth.GetAuthorizedAsync(request.TournamentId, currUser.UserId, cancellationToken);
         appDbContext.Tournaments.Remove(tournament);
         await appDbContext.SaveChangesAsync(cancellationToken);
     }

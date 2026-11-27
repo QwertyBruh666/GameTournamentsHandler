@@ -1,5 +1,6 @@
 using Application.BusinessLogic.Tournaments.Commands;
 using Application.Contracts;
+using Application.Exceptions;
 using Domain.Entities;
 using MediatR;
 
@@ -9,9 +10,9 @@ public class UpdateTournamentStatusCommandHandler(IAppDbContext appDbContext, IC
 {
     public async Task Handle(UpdateTournamentStatusCommand request, CancellationToken cancellationToken)
     {
-        Tournament tournament = await auth.GetAuthorizedAsync(request.TournamentId, currUser.GetUserId(), cancellationToken);
+        Tournament tournament = await auth.GetAuthorizedAsync(request.TournamentId, currUser.UserId, cancellationToken);
         if (request.NewStatus - tournament.Status != 1)
-            throw new Exception("Wrong status transition");
+            throw new ConflictException("Wrong status transition");
         tournament.Status = request.NewStatus;
         await appDbContext.SaveChangesAsync(cancellationToken);
     }

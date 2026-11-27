@@ -1,6 +1,7 @@
 using Application.BusinessLogic.TeamMembers.Commands;
 using Application.BusinessLogic.TeamMembers.Dtos;
 using Application.Contracts;
+using Application.Exceptions;
 using Domain.Entities;
 using Domain.Enums;
 using MediatR;
@@ -16,12 +17,12 @@ public class AddTeamMemberCommandHandler(IAppDbContext appDbContext, ICurrentUse
         
         bool isEnoughRights = await appDbContext.TeamMembers.AnyAsync(
             tm =>
-                (tm.TeamId == request.TeamId && tm.UserId == currUser.GetUserId() && tm.Role == TeamMemberRole.Capitan) ||
-                appDbContext.Users.Any(u => u.Id == currUser.GetUserId() && u.UserRole == UserRole.Admin),
+                (tm.TeamId == request.TeamId && tm.UserId == currUser.UserId && tm.Role == TeamMemberRole.Capitan) ||
+                appDbContext.Users.Any(u => u.Id == currUser.UserId && u.UserRole == UserRole.Admin),
             cancellationToken);
 
         if (!isEnoughRights)
-            throw new Exception("You dont have enough rights");
+            throw new ForbiddenException("You dont have enough rights");
 
         TeamMember newMember = new TeamMember { TeamId = request.TeamId, UserId = memberDto.NewMemberUserId, Role = memberDto.Role };
         

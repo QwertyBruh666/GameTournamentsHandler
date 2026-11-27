@@ -1,5 +1,6 @@
 using Application.BusinessLogic.Games.Commands;
 using Application.Contracts;
+using Application.Exceptions;
 using Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -10,19 +11,13 @@ public class UpdateActiveStatusCommandHandler(IAppDbContext appDbContext, ICurre
 {
     public async Task Handle(UpdateActiveStatusCommand request, CancellationToken cancellationToken)
     {
-        var gameInfo = await appDbContext.Games
-            .Where(g => 
-                g.Id == request.GameId)
-            .Select(g => new { Game = g, IsEnoughRights = appDbContext.Users.Any(u => u.Id == currUser.GetUserId() && u.UserRole == UserRole.Admin) })
-            .FirstOrDefaultAsync(cancellationToken);
+        var gameInfo = await appDbContext.Games.FindAsync(request.GameId, cancellationToken) 
+                       ?? throw new NotFoundException("Game not found");
         
-        if (gameInfo == null)
-            throw new Exception("Game not found");
+        if (currUser.Role != UserRole.Admin)
+            throw new ForbiddenException("You don't have enough rights");
         
-        if (!gameInfo.IsEnoughRights)
-            throw new Exception("You don't have enough rights");
-        
-        gameInfo.Game.IsActive = request.IsActive;
+        gameInfo.IsActive = request.IsActive;
         await appDbContext.SaveChangesAsync(cancellationToken);
     }
 }

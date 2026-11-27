@@ -8,6 +8,6 @@ namespace Application.BusinessLogic.Tournaments.Queries;
 
 public record GetTournamentsQuery(TournamentFilter Filter) : IRequest<List<TournamentDto>>, ICacheable
 {
-    public string GetCacheKey() => $"tournaments:{JsonSerializer.Serialize(Filter)}";
-    public TimeSpan CacheDuration { get; } =  TimeSpan.FromSeconds(60);
+    public string CacheKey => Filter.IsEmpty ? "tournaments" : "";
+    public TimeSpan CacheDuration { get; } = TimeSpan.FromMinutes(5);
 }
